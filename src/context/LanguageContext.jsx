@@ -3,10 +3,25 @@ import { translations } from "../data/translations";
 
 const LanguageContext = createContext();
 
+const SUPPORTED_LANGS = ["en", "ar", "tr"];
+
+function getInitialLang() {
+  const params = new URLSearchParams(window.location.search);
+  const queryLang = params.get("lang")?.toLowerCase();
+  if (queryLang && SUPPORTED_LANGS.includes(queryLang)) {
+    return queryLang;
+  }
+
+  const hashLang = window.location.hash.replace("#", "").toLowerCase();
+  if (hashLang && SUPPORTED_LANGS.includes(hashLang)) {
+    return hashLang;
+  }
+
+  return localStorage.getItem("preferred_lang") || "en";
+}
+
 export function LanguageProvider({ children }) {
-  const [lang, setLang] = useState(() => {
-    return localStorage.getItem("preferred_lang") || "en";
-  });
+  const [lang, setLang] = useState(getInitialLang);
 
   const t = translations[lang] || translations.en;
 
