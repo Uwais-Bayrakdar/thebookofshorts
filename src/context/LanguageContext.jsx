@@ -4,25 +4,7 @@ import { translations } from "../data/translations";
 const LanguageContext = createContext();
 
 export function LanguageProvider({ children }) {
-  const [lang, setLang] = useState(function () {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const queryLang = params.get("lang");
-      const normalizedQuery = queryLang ? queryLang.toLowerCase() : "";
-      if (["en", "ar", "tr"].indexOf(normalizedQuery) !== -1) {
-        return normalizedQuery;
-      }
-
-      const hashLang = window.location.hash
-        ? window.location.hash.replace("#", "").toLowerCase()
-        : "";
-      if (["en", "ar", "tr"].indexOf(hashLang) !== -1) {
-        return hashLang;
-      }
-    } catch (e) {
-      // Ignore URL parsing issues and fall back
-    }
-
+  const [lang, setLang] = useState(() => {
     return localStorage.getItem("preferred_lang") || "en";
   });
 
@@ -31,10 +13,8 @@ export function LanguageProvider({ children }) {
   useEffect(() => {
     localStorage.setItem("preferred_lang", lang);
     document.documentElement.lang = lang;
-    if (t && t.dir) {
-      document.documentElement.dir = t.dir;
-    }
-  }, [lang, t]);
+    document.documentElement.dir = t.dir;
+  }, [lang, t.dir]);
 
   return (
     <LanguageContext.Provider value={{ lang, setLang, t }}>
