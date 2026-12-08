@@ -4,11 +4,26 @@ import { translations } from "../data/translations";
 const LanguageContext = createContext();
 
 export function LanguageProvider({ children }) {
-  const [lang, setLang] = useState(() => {
-    return localStorage.getItem("preferred_lang") || "en";
+  const [lang, setSelectedLang] = useState(() => {
+    const requestedLang = new URLSearchParams(window.location.search).get("lang");
+    if (Object.hasOwn(translations, requestedLang)) {
+      return requestedLang;
+    }
+
+    const preferredLang = localStorage.getItem("preferred_lang");
+    return Object.hasOwn(translations, preferredLang) ? preferredLang : "en";
   });
 
-  const t = translations[lang] || translations.en;
+  const t = translations[lang];
+
+  function setLang(nextLang) {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("lang")) {
+      url.searchParams.set("lang", nextLang);
+      window.history.replaceState(window.history.state, "", url);
+    }
+    setSelectedLang(nextLang);
+  }
 
   useEffect(() => {
     localStorage.setItem("preferred_lang", lang);
